@@ -26,7 +26,17 @@ Source 11 kV --[50 kVA, 11/0.4 kV]--> Bus0 -- House1 -- House2 -- House3 -- Hous
 
 Limits used: transformer rating 50 kVA; Australian LV supply range 230 V +10% / −6%, so 0.94 pu minimum.
 
-![Daily transformer loading and feeder-end voltage](results/daily_profiles.png)
+```mermaid
+xychart-beta
+    title "Transformer loading (%) over the day"
+    x-axis [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
+    y-axis "Loading (%)" 0 --> 110
+    line [8, 6, 6, 6, 6, 10, 14, 16, 13, 11, 11, 13, 14, 13, 13, 14, 18, 24, 31, 32, 29, 22, 16, 11]
+    line [8, 6, 6, 6, 6, 10, 14, 16, 13, 11, 11, 13, 14, 13, 13, 14, 18, 24, 44, 46, 43, 36, 16, 11]
+    line [8, 6, 6, 6, 6, 10, 14, 16, 13, 11, 11, 13, 14, 13, 13, 14, 18, 24, 74, 75, 72, 65, 16, 11]
+    line [8, 6, 6, 6, 6, 10, 14, 16, 13, 11, 11, 13, 14, 13, 13, 14, 18, 24, 103, 104, 101, 95, 16, 11]
+```
+Lines from bottom to top: 0, 1, 3 and 5 EVs. Running `run_scenarios.py` also saves `results/daily_profiles.png` with loading and voltage plots.
 
 **Finding.** The feeder handles up to about 60% EV adoption. At 100% with uncontrolled evening charging, both limits are broken during 18:00–21:00: the transformer runs above its rating and the feeder end drops below 0.94 pu. Losses grow much faster than load (about 6.6 times the base case for roughly 3 times the peak demand), because they scale with current squared. Shifting part of the charging out of the evening peak would avoid both violations without new hardware.
 
@@ -37,7 +47,7 @@ pip install -r requirements.txt
 python run_scenarios.py
 ```
 
-Outputs in `results/`: `summary.csv`, one hourly CSV per scenario, and `daily_profiles.png`.
+Outputs in `results/`: `summary.csv`, one hourly CSV per scenario, and `daily_profiles.png` (the figure is created when you run the script).
 
 ## Files
 

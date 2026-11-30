@@ -52,9 +52,9 @@ def run(evs):
             raise RuntimeError(f"Power flow did not converge at hour {hour}")
         rows.append({
             "hour": hour,
-            "xfmr_kva": element_kva("Transformer.DistXFMR"),
-            "house5_v_pu": min_pu("House5"),
-            "losses_kw": dss.Circuit.Losses()[0] / 1000,
+            "xfmr_kva": round(element_kva("Transformer.DistXFMR"), 2),
+            "house5_v_pu": round(min_pu("House5"), 4),
+            "losses_kw": round(dss.Circuit.Losses()[0] / 1000, 3),
         })
     return rows
 
@@ -65,7 +65,7 @@ def main():
         rows = run(evs)
         profiles[label] = rows
         with open(OUT / f"hourly_{len(evs)}ev.csv", "w", newline="") as f:
-            w = csv.DictWriter(f, fieldnames=rows[0].keys())
+            w = csv.DictWriter(f, fieldnames=rows[0].keys(), lineterminator="\n")
             w.writeheader()
             w.writerows(rows)
         peak = max(rows, key=lambda r: r["xfmr_kva"])
@@ -82,7 +82,7 @@ def main():
         })
 
     with open(OUT / "summary.csv", "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=summary[0].keys())
+        w = csv.DictWriter(f, fieldnames=summary[0].keys(), lineterminator="\n")
         w.writeheader()
         w.writerows(summary)
 
@@ -97,7 +97,7 @@ def main():
     a2.set(xlabel="Hour of day", ylabel="Voltage (pu)", title="Voltage at House5 (feeder end)")
     a1.legend(fontsize=8)
     fig.tight_layout()
-    fig.savefig(OUT / "daily_profiles.png", dpi=110)
+    fig.savefig(OUT / "daily_profiles.png", dpi=150)
 
     for s in summary:
         print(s)
