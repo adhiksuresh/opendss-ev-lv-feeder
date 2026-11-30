@@ -1,0 +1,5 @@
+scenario,peak_xfmr_kva,peak_xfmr_loading_pct,peak_hour,min_house5_v_pu,xfmr_overloaded,voltage_below_limit,daily_losses_kwh
+0 EVs (0%),16.1,32.2,19:00-20:00,0.977,False,False,1.69
+1 EV (20%),23.1,46.1,19:00-20:00,0.972,False,False,2.35
+3 EVs (60%),37.7,75.5,19:00-20:00,0.955,False,False,5.41
+5 EVs (100%),52.2,104.3,19:00-20:00,0.93,True,True,11.22
