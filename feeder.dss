@@ -1,0 +1,50 @@
+! =================================================================
+! Impact of uncontrolled EV charging on a small LV feeder
+! Network definition only. Scenarios are run by run_scenarios.py.
+! All load data is synthetic and illustrative.
+!
+!   Source (11 kV) --[50 kVA, 11/0.4 kV]--> Bus0
+!   Bus0 -- House1 -- House2 -- House3 -- House4 -- House5
+!   40 m of LV cable between each point. House5 is the far end.
+! =================================================================
+
+Clear
+
+New Circuit.LocalGrid basekv=11 pu=1.0 phases=3 bus1=Substation MVAsc3=200 MVAsc1=210
+
+! Distribution transformer, deliberately small (50 kVA)
+New Transformer.DistXFMR phases=3 windings=2 xhl=3.5
+~ wdg=1 bus=Substation conn=delta kv=11  kva=50 %r=0.9
+~ wdg=2 bus=Bus0       conn=wye   kv=0.4 kva=50 %r=0.9
+
+! LV cable, 40 m per segment (R and X in ohm/km)
+New Linecode.LVCable nphases=3 R1=1.2 X1=0.08 R0=3.6 X0=0.24 C1=0 C0=0 units=km
+New Line.Seg1 phases=3 bus1=Bus0   bus2=House1 linecode=LVCable length=0.04 units=km
+New Line.Seg2 phases=3 bus1=House1 bus2=House2 linecode=LVCable length=0.04 units=km
+New Line.Seg3 phases=3 bus1=House2 bus2=House3 linecode=LVCable length=0.04 units=km
+New Line.Seg4 phases=3 bus1=House3 bus2=House4 linecode=LVCable length=0.04 units=km
+New Line.Seg5 phases=3 bus1=House4 bus2=House5 linecode=LVCable length=0.04 units=km
+
+! Daily shapes, 24 hourly points (hour 1 = 00:00-01:00)
+New Loadshape.HouseShape npts=24 interval=1
+~ mult=(0.25 0.2 0.18 0.18 0.2 0.3 0.45 0.5 0.4 0.35 0.35 0.4 0.45 0.4 0.4 0.45 0.55 0.75 0.95 1.0 0.9 0.7 0.5 0.35)
+! Uncontrolled charging: plug in on arrival home, 18:00-22:00
+New Loadshape.EVShape npts=24 interval=1
+~ mult=(0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 1 1 0 0)
+
+! Household demand: 3 kW peak, 0.95 power factor
+New Load.House1 phases=3 bus1=House1 kV=0.4 kW=3 pf=0.95 model=1 daily=HouseShape
+New Load.House2 phases=3 bus1=House2 kV=0.4 kW=3 pf=0.95 model=1 daily=HouseShape
+New Load.House3 phases=3 bus1=House3 kV=0.4 kW=3 pf=0.95 model=1 daily=HouseShape
+New Load.House4 phases=3 bus1=House4 kV=0.4 kW=3 pf=0.95 model=1 daily=HouseShape
+New Load.House5 phases=3 bus1=House5 kV=0.4 kW=3 pf=0.95 model=1 daily=HouseShape
+
+! 7 kW chargers at unity power factor, all off by default
+New Load.EV1 phases=3 bus1=House1 kV=0.4 kW=7 pf=1 model=1 daily=EVShape enabled=no
+New Load.EV2 phases=3 bus1=House2 kV=0.4 kW=7 pf=1 model=1 daily=EVShape enabled=no
+New Load.EV3 phases=3 bus1=House3 kV=0.4 kW=7 pf=1 model=1 daily=EVShape enabled=no
+New Load.EV4 phases=3 bus1=House4 kV=0.4 kW=7 pf=1 model=1 daily=EVShape enabled=no
+New Load.EV5 phases=3 bus1=House5 kV=0.4 kW=7 pf=1 model=1 daily=EVShape enabled=no
+
+Set Voltagebases=[11, 0.4]
+Calcvoltagebases
